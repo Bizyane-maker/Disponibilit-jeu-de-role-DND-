@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Disponibilités JDR</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f3ecdc;--card:#fbf7ec;--ink:#2a2118;--mute:#7a6a55;--line:#d8cbb0;--acc:#7a1f2b;--accbg:#7a1f2b;--acct:#fbf7ec;--no:#e9c9c2;--ok:#cfe0bd;--best:#8fbf74;--warn:#b3261e;--mj:#b45309;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1812;--card:#272018;--ink:#efe5d0;--mute:#a8987f;--line:#40362a;--acc:#e0848f;--accbg:#a53a48;--acct:#fff;--no:#5a2a26;--ok:#3d5530;--best:#5f8f45;--warn:#ff8a80;--mj:#ffb454;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1d1812;--card:#272018;--ink:#efe5d0;--mute:#a8987f;--line:#40362a;--acc:#e0848f;--accbg:#a53a48;--acct:#fff;--no:#5a2a26;--ok:#3d5530;--best:#5f8f45;--warn:#ff8a80;--mj:#ffb454;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Georgia,"Iowan Old Style",serif}
+main{max-width:920px;margin:0 auto;padding:16px}
+h1{font:700 30px/1.1 "Palatino Linotype",Palatino,Georgia,serif;margin:8px 0 4px;letter-spacing:.2px}
+h2{font:700 19px Palatino,Georgia,serif;margin:20px 0 8px}
+.sub{color:var(--mute);margin:0 0 14px}
+nav{display:flex;gap:6px;border-bottom:2px solid var(--line);margin-bottom:14px;flex-wrap:wrap}
+nav button{background:none;border:0;padding:9px 14px;font:inherit;color:var(--mute);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}
+nav button.on{color:var(--acc);border-color:var(--acc);font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:12px}
+button,select,input{font:inherit;color:var(--ink)}
+.btn{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 12px;cursor:pointer}
+.btn:hover{border-color:var(--acc)}
+.pri{background:var(--accbg);color:var(--acct);border-color:var(--accbg);font-weight:700;padding:9px 18px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:4px 12px;cursor:pointer}
+.chip.on{background:var(--accbg);color:var(--acct);border-color:var(--accbg)}
+input[type=text],textarea,select{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+textarea{width:100%;min-height:110px}
+table.g{border-collapse:separate;border-spacing:4px;width:100%;table-layout:fixed}
+.g th{font-weight:400;color:var(--mute);font-size:14px}
+.g td{height:46px;text-align:center;border-radius:6px;cursor:pointer;user-select:none;border:1px solid transparent}
+.v0{background:var(--no);color:var(--mute)}.v1{background:var(--ok)}.v2{background:var(--best);font-weight:700}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.days{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px}
+.day{border:1px solid var(--line);border-radius:8px;background:var(--card);padding:8px;min-height:120px}
+.day h3{margin:0 0 6px;font-size:15px;color:var(--acc)}
+.sl{font-size:12.5px;color:var(--mute);margin-top:6px}
+.ses{background:var(--bg);border-left:4px solid var(--acc);border-radius:4px;padding:4px 6px;margin-top:3px;font-size:14px}
+.ses small{display:block;color:var(--mute)}
+.bad{color:var(--warn)}
+.mj{color:var(--mj);font-weight:700}
+.tag{font-size:12px;color:var(--mute)}
+table.l{border-collapse:collapse;width:100%}.l td,.l th{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left;font-weight:400}
+.c1{display:grid;gap:10px}
+</style></head><body><main>
+<h1>Disponibilités JDR</h1>
+<p class="sub">Remplissez les dispos, déclarez vos tables, laissez l’optimiseur ranger la semaine.</p>
+<nav id="nav"></nav><div id="v"></div>
+</main>
+<script>
+const D=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"],SL=["Après-midi","Soir 21h"],SLOTS=[];
+for(let d=0;d<7;d++)for(let s=0;s<2;s++)SLOTS.push(""+d+s);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const uid=()=>Math.random().toString(36).slice(2,8);
+const sn=k=>D[k[0]]+" "+(k[1]=="1"?"soir":"après-midi");
+function defAv(){const a={};for(let d=0;d<7;d++){a[d+"0"]=d>4?1:0;a[d+"1"]=1}return a}
+function demo(){const p=[];for(let i=1;i<=8;i++)p.push({id:"p"+i,name:"Joueur "+i,av:defAv()});
+return{players:p,camps:[{id:"c1",name:"Campagne 1",pl:["p1","p2","p3","p4"],n:1,pin:[]},{id:"c2",name:"Campagne 2",pl:["p4","p5","p6","p7","p8"],n:1,pin:[]}]}}
+let S=demo();
+let tab="dispo",sel=S.players[0]?.id,res=null,io="";
+// Les déplacements manuels (pin) ne sont jamais enregistrés : ils ne durent que le temps de la page.
+let _t;const save=()=>{res=null;clearTimeout(_t);_t=setTimeout(()=>fetch("/api/state",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(S,(k,v)=>k==="pin"?[]:v)}).catch(()=>{}),400)};
+const P=id=>S.players.find(p=>p.id==id);
+const val=(pid,k)=>P(pid)?.av[k]??0;
+
+/* ---------- Optimiseur ---------- */
+async function optimize(){
+ const items=[];
+ S.camps.filter(c=>c.pl.length).forEach(c=>{for(let k=0;k<c.n;k++)items.push({id:c.id+":"+k,c,pin:(c.pin||[])[k]||""})});
+ const r=await (await fetch("/api/optimize",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(S)})).json();
+ res={asg:r.asg,items};
+}
+function problems(it,s){ // problèmes d'une session placée
+ const out=[];
+ for(const p of it.c.pl){if(val(p,s)==0)out.push(P(p).name+" indispo");
+  const o=res.items.find(j=>j!==it&&res.asg[j.id]==s&&j.c.pl.includes(p));
+  if(o)out.push(P(p).name+" déjà en "+o.c.name)}
+ return out}
+function near(it){ // créneaux presque possibles pour une session non placée
+ const r=[];
+ for(const s of SLOTS){const pr=[];
+  for(const p of it.c.pl){if(val(p,s)==0)pr.push(P(p).name+" indispo");
+   else{const o=res.items.find(j=>res.asg[j.id]==s&&j.c.pl.includes(p));if(o)pr.push(P(p).name+" est en "+o.c.name)}}
+  if(pr.length&&pr.length<=2)r.push([pr.length,sn(s)+" : "+pr.join(", ")])}
+ return r.sort((a,b)=>a[0]-b[0]).slice(0,4).map(x=>x[1])}
+
+/* ---------- Actions ---------- */
+function cyc(k){const p=P(sel);p.av[k]=((p.av[k]??0)+1)%3;save();draw()}
+function setAll(fn){const p=P(sel);SLOTS.forEach(k=>p.av[k]=fn(k));save();draw()}
+function addP(){const n=document.getElementById("np").value.trim();if(!n)return;const id=uid();S.players.push({id,name:n,av:defAv()});sel=id;save();draw()}
+function delP(){if(!confirm("Supprimer ce joueur ?"))return;S.players=S.players.filter(p=>p.id!=sel);S.camps.forEach(c=>{c.pl=c.pl.filter(x=>x!=sel);if(c.mj==sel)c.mj=""});sel=S.players[0]?.id;res=null;save();draw()}
+function ren(v){P(sel).name=v;save()}
+function setHome(i,k,v){const c=S.camps[i];c.home=c.home||[];c.home[k]=v;save();draw()}
+function addC(){S.camps.push({id:uid(),name:"Nouvelle campagne",pl:[],n:1,pin:[]});save();draw()}
+function delC(i){S.camps.splice(i,1);res=null;save();draw()}
+function tgl(i,pid){const c=S.camps[i];c.pl=c.pl.includes(pid)?c.pl.filter(x=>x!=pid):[...c.pl,pid];if(c.mj==pid&&!c.pl.includes(pid))c.mj="";save();draw()}
+async function setPin(cid,k,v){const c=S.camps.find(x=>x.id==cid);c.pin=c.pin||[];c.pin[k]=v;save();await optimize();draw()}
+async function run(){S.camps.forEach(c=>c.pin=[]);await optimize();draw()}
+async function runKeep(){await optimize();draw()}
+async function go(t){tab=t;if(t=="plan"&&!res)await optimize();draw()}
+function exp(){io=JSON.stringify(S);draw()}
+function imp(){try{const o=JSON.parse(document.getElementById("io").value);if(!o.players)throw 0;S=o;sel=S.players[0]?.id;res=null;save();io="";draw()}catch(e){alert("Code invalide.")}}
+
+/* ---------- Vues ---------- */
+function vDispo(){
+ const p=P(sel);
+ let h='<div class="card"><div class="row"><input type="text" id="np" placeholder="Nouveau joueur"><button class="btn" onclick="addP()">Ajouter</button></div><div class="chips">'+
+ S.players.map(x=>`<button class="chip ${x.id==sel?"on":""}" onclick="sel='${x.id}';draw()">${esc(x.name)}</button>`).join("")+"</div></div>";
+ if(p){
+  h+=`<div class="card"><div class="row"><input type="text" value="${esc(p.name)}" onchange="ren(this.value);draw()" aria-label="Nom"><button class="btn" onclick="setAll(k=>k[1]=='1'?1:0)">Tous les soirs</button><button class="btn" onclick="setAll(k=>1)">Tout dispo</button><button class="btn" onclick="setAll(k=>0)">Tout vider</button><button class="btn" onclick="delP()">Supprimer</button></div>
+  <p class="tag">Touchez une case pour alterner : indispo → possible → préféré.</p>
+  <table class="g"><tr><th></th>${D.map(d=>"<th>"+d+"</th>").join("")}</tr>`+
+  [0,1].map(s=>`<tr><th>${SL[s]}</th>`+D.map((_,d)=>{const k=""+d+s,v=p.av[k]??0;return`<td class="v${v}" onclick="cyc('${k}')">${["✕","✓","★"][v]}</td>`}).join("")+"</tr>").join("")+"</table></div>";
+ }
+ h+='<h2>Vue d’ensemble</h2><div class="card"><table class="g"><tr><th></th>'+D.map(d=>"<th>"+d+"</th>").join("")+"</tr>"+
+ [0,1].map(s=>`<tr><th>${SL[s]}</th>`+D.map((_,d)=>{const k=""+d+s,n=S.players.filter(q=>(q.av[k]??0)>0).length;return`<td class="${n>=S.players.length*.7?"v2":n>=S.players.length*.4?"v1":"v0"}" style="cursor:default">${n}/${S.players.length}</td>`}).join("")+"</tr>").join("")+"</table><p class='tag'>Nombre de joueurs disponibles par créneau.</p></div>";
+ return h}
+function vCamps(){
+ return '<button class="btn" onclick="addC()">Ajouter une campagne</button><div class="c1" style="margin-top:10px">'+S.camps.map((c,i)=>`<div class="card"><div class="row"><input type="text" value="${esc(c.name)}" onchange="S.camps[${i}].name=this.value;save();draw()" aria-label="Nom de la campagne">
+ <label>Séances/semaine <select onchange="S.camps[${i}].n=+this.value;save();draw()">${[1,2,3].map(n=>`<option ${c.n==n?"selected":""}>${n}</option>`).join("")}</select></label>
+ <label>MJ <select onchange="S.camps[${i}].mj=this.value;save();draw()"><option value="">—</option>${c.pl.map(id=>`<option value="${id}" ${c.mj==id?"selected":""}>${esc(P(id)?.name||"?")}</option>`).join("")}</select></label>
+ <button class="btn" onclick="delC(${i})">Supprimer</button></div>
+ <div class="chips">${S.players.map(p=>`<button class="chip ${c.pl.includes(p.id)?"on":""}" onclick="tgl(${i},'${p.id}')">${esc(p.name)}${c.mj==p.id?" (MJ)":""}</button>`).join("")}</div>
+ <div class="row">${Array.from({length:c.n},(_,k)=>`<label class="tag">Séance ${k+1} habituelle <select onchange="setHome(${i},${k},this.value)"><option value="">—</option>${SLOTS.map(s=>`<option value="${s}" ${(c.home||[])[k]==s?"selected":""}>${sn(s)}</option>`).join("")}</select></label>`).join("")}</div>
+ <span class="tag">${c.pl.length} joueur${c.pl.length>1?"s":""}</span></div>`).join("")+"</div>"}
+const names=c=>c.pl.map(p=>`<span class="${c.mj==p?"mj":""}">${esc(P(p)?.name||"?")}${c.mj==p?" (MJ)":""}</span>`).join(", ");
+function vPlan(){
+ let h=`<div class="row"><button class="btn pri" onclick="run()">Recalculer sans mes déplacements manuels</button></div>`;
+ if(!res)return h+'<p class="sub" style="margin-top:12px">Le planning se recalcule tout seul à chaque changement de dispo. Les parties sont placées sur les créneaux où tous les joueurs sont libres, sans qu’un joueur soit à deux tables en même temps. Les créneaux « préféré » et les soirées sont favorisés, et on évite deux séances le même jour pour une même personne.</p>';
+ h+='<div class="days" style="margin-top:12px">';
+ D.forEach((d,di)=>{h+=`<div class="day"><h3>${d}</h3>`;
+  [0,1].forEach(s=>{const k=""+di+s,here=res.items.filter(i=>res.asg[i.id]==k);
+   h+=`<div class="sl">${SL[s]}</div>`+(here.map(i=>{const pr=problems(i,k);return`<div class="ses" ${pr.length?'style="border-color:var(--warn)"':""}><b>${esc(i.c.name)}</b><small>${names(i.c)}</small>${pr.length?`<small class="bad">⚠ ${esc(pr.join(" ; "))}</small>`:""}</div>`}).join("")||'<div class="tag">—</div>')});
+  h+="</div>"});
+ h+="</div><h2>Séances</h2><div class='card'><table class='l'>";
+ res.items.forEach(i=>{const k=res.asg[i.id],k0=i.id.split(":")[1];
+  h+=`<tr><td><b>${esc(i.c.name)}</b>${i.c.n>1?" #"+(+k0+1):""}</td><td><select onchange="setPin('${i.c.id}',${k0},this.value)"><option value="">Auto${k&&!i.pin?" ("+sn(k)+")":!k?" (non placée)":""}</option>${SLOTS.map(s=>`<option value="${s}" ${i.pin==s?"selected":""}>${sn(s)}</option>`).join("")}</select> ${i.pin?'<span class="tag">déplacée à la main</span>':""}${(i.c.home||[])[k0]?`<span class="tag"> habituel : ${sn(i.c.home[k0])}${k&&k!=i.c.home[k0]?" (décalée)":""}</span>`:""}</td></tr>`;
+  if(!k){const n=near(i);h+=`<tr><td colspan="2" class="bad">Aucun créneau commun. ${n.length?"Presque possible :<br>"+n.map(esc).join("<br>"):"Trop de joueurs indispos."}</td></tr>`}});
+ h+="</table></div><h2>Charge par joueur</h2><div class='card'><table class='l'>"+S.players.map(p=>{const m=res.items.filter(i=>res.asg[i.id]&&i.c.pl.includes(p.id));return`<tr><td class="${S.camps.some(c=>c.mj==p.id)?"mj":""}">${esc(p.name)}</td><td>${m.length} séance${m.length>1?"s":""}</td><td class="tag">${m.map(i=>sn(res.asg[i.id])).join(", ")}</td></tr>`}).join("")+"</table></div>";
+ return h}
+function vIO(){return`<div class="card"><p class="tag">Les données sont enregistrées sur le serveur et partagées par tout le groupe. L’export sert de sauvegarde.</p><div class="row"><button class="btn" onclick="exp()">Exporter</button><button class="btn" onclick="imp()">Importer le code collé</button></div><textarea id="io" aria-label="Code">${esc(io)}</textarea></div>`}
+function draw(){
+ const T=[["dispo","Disponibilités"],["camps","Campagnes"],["plan","Planning"],["io","Partage"]];
+ document.getElementById("nav").innerHTML=T.map(t=>`<button class="${tab==t[0]?"on":""}" onclick="go('${t[0]}')">${t[1]}</button>`).join("");
+ document.getElementById("v").innerHTML={dispo:vDispo,camps:vCamps,plan:vPlan,io:vIO}[tab]()}
+fetch("/api/state").then(r=>r.json()).then(o=>{if(o&&o.players){S=o;S.camps.forEach(c=>c.pin=[]);sel=S.players[0]?.id}draw()}).catch(draw);
+</script></body></html>
